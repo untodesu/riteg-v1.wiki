@@ -1,0 +1,67 @@
+# GLSL version
+```glsl
+#version 450 core
+```
+
+# Fragment output and vertex input
+Vertex shader passes a single 2D vector with UV coordinates:
+```glsl
+layout(location = 0) in vec2 uv;
+layout(location = 0) out vec4 target;
+```
+
+# Common uniforms
+* Pass output framebuffer size is defined as `screen.xy` and window framebuffer size is defined as `screen.zw`.
+* Frametime is `timing.x`
+* Current time is `timing.y`
+```glsl
+layout(binding = 0, std140) uniform uargs {
+    vec4 screen;
+    vec4 timing;
+};
+```
+
+# Pass parameters
+```glsl
+layout(binding = 1, std140) uniform uparams {
+    vec4 param_a;
+    vec4 param_b;
+    vec4 param_c;
+    vec4 param_d;
+};
+```
+
+# Samplers
+```json
+"samplers": ["image", "noise"]
+```
+This will bind two samplers:  
+```glsl
+layout(binding = 0) uniform sampler2D s1; /* image */
+layout(binding = 1) uniform sampler2D s2; /* noise */
+```
+
+# Full shader template
+```glsl
+#version 450 core
+
+layout(location = 0) in vec2 uv;
+layout(location = 0) out vec4 target;
+
+layout(binding = 0, std140) uniform uargs {
+    vec4 screen;
+    vec4 timing;
+};
+
+layout(binding = 1, std140) uniform uparams {
+    vec4 param_a;
+    vec4 param_b;
+    vec4 param_c;
+    vec4 param_d;
+};
+
+void main(void)
+{
+    target = vec4(uv.x, uv.y, 1.0, 1.0);
+}
+```
