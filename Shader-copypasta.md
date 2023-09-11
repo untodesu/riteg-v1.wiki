@@ -66,7 +66,7 @@ void main(void)
 }
 ```
 
-# Example: gen_checkerboard.frag
+# Example: gen_checker.frag
 ```glsl
 #version 450 core
 
