@@ -11,7 +11,7 @@
   "blit": "final",
   "passes": [
     {
-      "shader": "shaders/gen_checkerboard.frag",
+      "shader": "shaders/gen_checker.frag",
       "samplers": [],
       "output": "final",
       "params": [ 32 ]
