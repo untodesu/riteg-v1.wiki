@@ -1,58 +1,61 @@
-# `riteg -h` output
+# Usage
 ```
-usage: riteg [-B] [-o <prefix>] [-L <count>] [-F <fps>] [-Q <qval>] [-s <W>x<H>] <pipeline> [path...]
-flags:
-  -B          : Set batch mode, treat prefix as a dirname
-  -o <prefix> : Set output file prefix (directory in batch mode)
-  -L <count>  : Specify maximum amount of frames to render
-  -F <fps>    : Specify the fixed framerate
-  -Q <qval>   : Specify export JPEG quality (0..100)
-  -s <W>x<H>  : Set window size (makes it non-resizable)
-  <pipeline>  : Set the JSON pipeline
-  [path...]   : Load image/images
+usage: riteg [-h] [-o <path>] [-s <w>:<h>] [-f <fps>] [-c <count>] <pipeline> [paths...]
+options:
+   -h          : print this message and exit
+   -o <path>   : specify output path. {} is substituted to frame index.
+   -s <w>:<h>  : specify window size (makes the window non-resizable).
+   -f <fps>    : specify fixed framerate (frametime = 1 / FPS).
+   -c <count>  : specify maximum amount of frames to export.
 ```
 
 # Example: Dry-run pipeline output
 ```
 riteg json/vhs.v2.json
 ```
-![image](https://github.com/untodesu/riteg/assets/41549137/a04ae955-3e82-4862-872e-305dd0eb57f1)
+![image](https://github.com/untodesu/riteg/assets/41549137/d85aa3d8-7a9c-4409-b249-cae305fc7130)
 
 # Example: fixed-size window
 ```
-riteg -w 800x600 json/vhs.v2.json
+riteg -s 800:600 json/vhs.v2.json
 ```
-![image](https://github.com/untodesu/riteg/assets/41549137/17f86468-60b1-4b7e-a981-5291e6aef30c)
+![image](https://github.com/untodesu/riteg/assets/41549137/e7f7c56f-e4ff-478f-a5c0-ab13ed5ca182)
 
 # Example: single image input
 ```
 riteg json/vhs.v2.json media/mugshot.jpeg
 ```
-![image](https://github.com/untodesu/riteg/assets/41549137/9ccba433-8f21-46a7-a7c4-5629fa69d494)
+![image](https://github.com/untodesu/riteg/assets/41549137/48096313-ef29-485a-a4f0-a69fff97cd9b)
 
 # Example: single image export
-* The `-Q` option specifies JPEG quality (form 0 to 100)  
 ```
-riteg -o output.jpg -Q100 json/vhs.v2.json media/mughsot.jpeg
+riteg -o output.jpg json/vhs.v2.json media/mughsot.jpeg
 ```
-![image](https://github.com/untodesu/riteg/assets/41549137/083f522a-0bcf-46f4-8f91-5986372de3c9)
+![image](https://github.com/untodesu/riteg/assets/41549137/3aa78151-bbb9-41e7-98af-ad526b0a8711)
 
 # Example: batch export
-* The `-L` option specifies maximum amount of frames to save (it will be infinite when unspecified)
-* The `-F` option specifies constant framerate (it will be varying and calculated using `glfwGetTime()`)
-* The `-o` option now treats its argument as a directory instead of a single filename
+* The `-c` option specifies maximum amount of frames to save.
+* The `-f` option specifies constant framerate for each frame.
+* The `{}` in the output path is substituted with `%llu` in sprintf terms
 ```
 mkdir -p dist
-riteg -B -o dist -Q100 -L300 -F30 json/vhs.v2.json media/mugshot.jpeg
+riteg -o dist/{}.jpg -c300 -f30 json/vhs.v2.json media/mugshot.jpeg
 ```
-![image](https://github.com/untodesu/riteg/assets/41549137/6ab56dbc-0380-41e0-ac40-51abb4273896)
+![image](https://github.com/untodesu/riteg/assets/41549137/f5cb9c19-963d-4d68-81f6-5566cf63eab1)
 
 # Example: batch export of multiple frames
 * RITEG will load new images every frame if they exist in the command line.
-* _Without specifying `-L`, it will stop at the last image and keep exporting it indefinitely_
+* RITEG will stop at the last input frame and will export it until it reaches amount specified in `-c`
 ```
 mkdir -p dist
-riteg -B -o dist -Q100 -L15 json/vhs.v2.json $(ls -v media/*)
+riteg -o dist/{}.jpg -c20 -f30 json/vhs.v2.json `ls -v media/*`
 ```
-![image](https://github.com/untodesu/riteg/assets/41549137/0c3a4a5b-cace-4c37-ae28-511f802a14d1)
+![image](https://github.com/untodesu/riteg/assets/41549137/844eb6ef-4cf0-4fa2-b652-dbda3ce8c530)
+
+# Frame number substitution
+* The parser replaces every `%` entry with `%%` to prevent issues with sprintf.
+* Every `{` character is replaced with a single `%`.
+* Every `}` character is replaced with `llu`.
+* This allows to specify padding and whatnot: `{05}` will turn into `%05llu`
+* RITEG allows for only one substitution. Anything past it will not be substituted.
 
